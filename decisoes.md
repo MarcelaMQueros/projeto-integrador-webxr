@@ -156,3 +156,13 @@ O que NÃO foi feito (limitações conhecidas):
   correção de toque não se aplica e não está no código entregue; a entrada
   original dizia o contrário, corrigido aqui.
 
+[02/12/2026] — Montagem pelo controle, clique e toque
+
+- Os botões do painel HTML não aparecem dentro do VR, então a montagem só funcionava na tela. Criei src/interacao.ts: o gatilho do controle (evento select), o clique do mouse e o toque fazem o mesmo caminho. Primeiro escolhe a peça, depois o lugar verde. Continua sendo "dois cliques", como decidido no Módulo 3.
+- O raio é testado contra uma caixa um pouco maior que a peça (6 mm nas peças, 4 mm nos lugares), porque mirar num disjuntor de 1,8 cm sem tato é difícil.
+- Regras da Seção 6 voltaram em montagem.ts: disjuntor em qualquer vaga livre, barramento só com os 3 disjuntores um do lado do outro, fio só em borne de disjuntor que já está no trilho. Quando tudo está certo, os LEDs acendem e o placar mostra "Circuito fechado!".
+- Placar dentro da cena (src/placar.ts), no mesmo estilo do indicador de custo, para a mensagem aparecer no visor.
+- Botão vermelho "Recomeçar" na bancada, e também no painel. Volta cada peça para a posição que ela tinha no começo.
+- Ao sair do VR a tela ficava em branco. A câmera ficava com a projeção e a posição da sessão. Agora a posição é guardada ao entrar e devolvida ao sair, com a proporção da janela refeita.
+- Ainda não implementado: arrastar a peça com as folgas da Seção 7 e o hit-test do AR (Blocos D e E do plano).
+

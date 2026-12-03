@@ -5,9 +5,8 @@ Um quadro elétrico onde disjuntores, barramento e fios são montados num trilho
 
 Grupo: Marcela Queros e Virgilio.
 
-Estado atual: fim do Módulo 03 (etiqueta `modulo-03`).
-A cena já aparece na tela, montada como árvore, com a sonda de capacidades e o indicador de custo do quadro dentro da cena.
-Cada peça (disjuntores, barramento, fios) pode ser colocada no trilho por um botão dedicado no painel — é a troca de pai (`trocarDePai`) que este módulo pede. Ainda não há clique/toque na peça dentro da cena 3D, realce de cor nem checagem de que a montagem terminou; isso fica para os Blocos D e E (raycaster e regras de encaixe), como já previsto na Seção 13 da especificação.
+Estado atual: a montagem pode ser feita na tela, no VR e no AR.
+Dá para pegar cada peça (disjuntores, barramento e fios) com o gatilho do controle, com o clique do mouse ou com o toque, e colocar no lugar verde que aparece no trilho. Quando as três condições da Seção 6 da especificação são cumpridas, as luzes do quadro acendem e o placar da parede mostra "Circuito fechado!".
 
 Especificação completa: [docs/especificacao.md](docs/especificacao.md)
 Diário de decisões: [decisoes.md](decisoes.md)
@@ -36,8 +35,8 @@ Sem visor e sem celular com AR, dá para testar a sessão imersiva com a extens�
 ## O que aparece na tela
 
 - Painel da esquerda: a sonda. Mostra se a API WebXR existe, se o aparelho declara VR e AR e, depois que uma sessão abre, o estado de cada recurso pedido, as fontes de entrada e os graus de liberdade.
-- Painel da direita: botões da demonstração e o resultado da troca de pai.
-- Na parede, ao lado do quadro: o indicador de custo do quadro.
+- Painel da direita: mensagem, botão de recomeçar, atalhos por botão e o resultado da troca de pai.
+- Na parede, ao lado do quadro: o placar da montagem (esquerda) e o indicador de custo do quadro (direita).
 
 Botões:
 
@@ -47,10 +46,17 @@ Botões:
 
 ## Como montar o quadro
 
-Por enquanto a montagem é por botão, um para cada peça: "Colocar disjuntor 1/2/3", "Colocar barramento" e "Ligar fio 1..6". Cada botão chama `trocarDePai` e move a peça para a posição fixa da sua vaga — não há clique na peça dentro da cena, realce de cor (amarelo/verde) nem checagem de que o circuito fechou. Isso é o que este módulo pede (a troca de pai preservando a posição no mundo); o encaixe por raycaster, com as folgas da Seção 7 da especificação e a validação da tarefa completa, fica para os Blocos D e E.
+1. Mire numa peça da bancada e aperte o gatilho (no PC, clique; no celular, toque). A peça fica amarela e os lugares livres ficam verdes.
+2. Mire num lugar verde e aperte de novo. A peça vai para lá (é a troca de pai, `trocarDePai`).
+3. Ordem: os 3 disjuntores no trilho, um do lado do outro. Depois o barramento (só entra com os 3 juntos) e os 6 fios (só entram em disjuntor que já está no trilho). A ordem entre barramento e fios é livre.
+4. Quando tudo está no lugar, os 3 LEDs do quadro ficam verdes e o placar mostra "Circuito fechado!".
+5. O botão vermelho "Recomeçar" na bancada (ou o botão do painel) devolve tudo para a bancada.
 
-O mouse gira a câmera (botão esquerdo), arrasta (botão direito) e aproxima (rodinha). No celular: 1 dedo gira, pinça com 2 dedos aproxima.
+Os botões do painel (em "Atalhos por botão") continuam funcionando no PC e colocam a peça na primeira vaga livre.
 
+O mouse gira a câmera (botão esquerdo), arrasta (botão direito) e aproxima (rodinha). No celular: 1 dedo gira, pinça com 2 dedos aproxima. Um clique rápido, sem arrastar, escolhe a peça.
+
+Em VR os painéis HTML não aparecem, por isso a mensagem e a contagem ficam no placar dentro da cena (na parede, à esquerda do quadro). O indicador de custo continua à direita.
 
 ## Aparelhos testados
 
@@ -64,7 +70,9 @@ O mouse gira a câmera (botão esquerdo), arrasta (botão direito) e aproxima (r
 - `src/demos/03_demo.ts`: cria o renderer, liga os botões e roda o laço de animação.
 - `src/scene.ts`: monta a árvore da cena (parede, quadro, trilho, bancada e peças).
 - `src/hierarquia.ts`: troca de pai preservando a posição no mundo.
-- `src/montagem.ts`: o encaixe por clique e a conferência da tarefa.
+- `src/montagem.ts`: as regras de encaixe e a conferência de que o circuito fechou.
+- `src/interacao.ts`: escolher a peça e o lugar com o raio do controle, o clique ou o toque.
+- `src/placar.ts`: o placar desenhado dentro da cena (mensagem e contagem das peças).
 - `src/orcamento.ts`: tetos do quadro e médias do custo.
 - `src/indicador.ts`: o painel de custo desenhado dentro da cena.
 - `src/sonda.ts`: consulta ao aparelho e relatório na tela.
