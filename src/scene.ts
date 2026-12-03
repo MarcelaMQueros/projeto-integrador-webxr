@@ -30,13 +30,15 @@ export class XRScene {
   vagas: THREE.Mesh[] = [];
   vagaBarramento: THREE.Mesh;
   bornes: THREE.Mesh[] = [];
+  leds: THREE.Mesh[] = [];
+  botaoReiniciar: THREE.Mesh;
 
   moverQuadro = false;
   tempoMovendo = 0;
 
   constructor() {
     this.scene.name = 'sala';
-    this.scene.background = new THREE.Color(0x101015);
+    this.scene.background = new THREE.Color(0x0f172a);
 
     this.camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 100);
     this.camera.position.set(0, 1.4, 0.6);
@@ -57,6 +59,8 @@ export class XRScene {
     this.criarVagas();
     this.vagaBarramento = this.criarVagaBarramento();
     this.criarBornes();
+    this.criarLeds();
+    this.botaoReiniciar = this.criarBotaoReiniciar();
     this.guardarRepouso();
   }
 
@@ -73,14 +77,14 @@ export class XRScene {
   }
 
   criarChao() {
-    const chao = new THREE.GridHelper(10, 20, 0x4f7cff, 0x2a2a35);
+    const chao = new THREE.GridHelper(10, 20, 0x38bdf8, 0x1e293b);
     chao.name = 'chao';
     this.scene.add(chao);
   }
 
   criarParede() {
     const geometria = new THREE.BoxGeometry(3, 2.5, 0.1);
-    const material = new THREE.MeshStandardMaterial({ color: 0x3a3d48 });
+    const material = new THREE.MeshStandardMaterial({ color: 0x475569 });
     const parede = new THREE.Mesh(geometria, material);
     parede.name = 'parede';
     parede.position.set(0, 1.25, -0.95);
@@ -170,6 +174,15 @@ export class XRScene {
       disjuntor.name = 'disjuntor-' + (i + 1);
       disjuntor.userData.tipo = 'disjuntor';
       disjuntor.userData.vaga = -1;
+
+      const alavanca = new THREE.Mesh(
+        new THREE.BoxGeometry(0.01, 0.022, 0.008),
+        new THREE.MeshStandardMaterial({ color: 0x1f2937 })
+      );
+      alavanca.name = 'alavanca';
+      alavanca.position.set(0, 0, 0.0375 + 0.002);
+      disjuntor.add(alavanca);
+
       disjuntor.position.set(-0.3 + i * 0.05, TOPO_DO_TAMPO + 0.04, 0.1);
       this.tampo.add(disjuntor);
       this.disjuntores.push(disjuntor);
@@ -245,6 +258,46 @@ export class XRScene {
         this.bornes.push(borne);
       }
     }
+  }
+
+  criarLeds() {
+    for (let i = 0; i < 3; i++) {
+      const material = new THREE.MeshStandardMaterial({ color: 0x374151, emissive: 0x000000 });
+      const led = new THREE.Mesh(new THREE.SphereGeometry(0.007, 16, 16), material);
+      led.name = 'led-' + (i + 1);
+      led.position.set(-0.03 + i * 0.03, 0.128, 0);
+      this.quadro.add(led);
+      this.leds.push(led);
+    }
+  }
+
+  criarBotaoReiniciar() {
+    const material = new THREE.MeshStandardMaterial({ color: 0xb91c1c });
+    const botao = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.02, 0.05), material);
+    botao.name = 'botao-recomecar';
+    botao.userData.tipo = 'botao';
+    botao.position.set(0.38, TOPO_DO_TAMPO + 0.01, 0.17);
+    this.tampo.add(botao);
+
+    const tela = document.createElement('canvas');
+    tela.width = 256;
+    tela.height = 106;
+    const pincel = tela.getContext('2d');
+    if (pincel !== null) {
+      pincel.fillStyle = '#b91c1c';
+      pincel.fillRect(0, 0, 256, 106);
+      pincel.fillStyle = '#ffffff';
+      pincel.font = 'bold 42px sans-serif';
+      pincel.textAlign = 'center';
+      pincel.fillText('RECOMEÇAR', 128, 66);
+    }
+    const textura = new THREE.CanvasTexture(tela);
+    const rotulo = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.045), new THREE.MeshBasicMaterial({ map: textura }));
+    rotulo.rotation.x = -Math.PI / 2;
+    rotulo.position.y = 0.0105;
+    botao.add(rotulo);
+
+    return botao;
   }
 
   guardarRepouso() {
