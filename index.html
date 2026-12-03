@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quadro Elétrico WebXR — Módulo 3</title>
+    <title>Quadro Elétrico WebXR</title>
     <style>
       body {
         margin: 0;
@@ -55,6 +55,16 @@
         padding: 8px;
         font-size: 14px;
         cursor: pointer;
+      }
+
+      #painel-estrutura .dica {
+        font-size: 12px;
+        color: #94a3b8;
+      }
+
+      #painel-estrutura summary {
+        cursor: pointer;
+        margin: 6px 0;
       }
 
       #painel-estrutura pre {
@@ -113,7 +123,7 @@
     </style>
   </head>
   <body>
-    <div id="info">Use os botões para entrar em VR/AR e montar o quadro</div>
+    <div id="info">Entre em VR/AR pelos botões e monte o quadro clicando nas peças</div>
     <button id="botao-paineis" onclick="document.body.classList.toggle('sem-paineis')">Painéis</button>
 
     <div id="painel-sonda-xr" class="painel">
@@ -131,16 +141,21 @@
     <div id="painel-estrutura" class="painel">
       <h3>Cena</h3>
       <p id="mensagem">Escolha uma peça para colocar</p>
-      <button id="botao-disjuntor-1">Colocar disjuntor 1</button>
-      <button id="botao-disjuntor-2">Colocar disjuntor 2</button>
-      <button id="botao-disjuntor-3">Colocar disjuntor 3</button>
-      <button id="botao-barramento">Colocar barramento</button>
-      <button id="botao-fio-1">Ligar fio 1</button>
-      <button id="botao-fio-2">Ligar fio 2</button>
-      <button id="botao-fio-3">Ligar fio 3</button>
-      <button id="botao-fio-4">Ligar fio 4</button>
-      <button id="botao-fio-5">Ligar fio 5</button>
-      <button id="botao-fio-6">Ligar fio 6</button>
+      <p class="dica">Clique (ou toque, ou use o gatilho do controle) numa peça e depois no lugar verde.</p>
+      <button id="botao-recomecar">Recomeçar</button>
+      <details>
+        <summary>Atalhos por botão</summary>
+        <button id="botao-disjuntor-1">Colocar disjuntor 1</button>
+        <button id="botao-disjuntor-2">Colocar disjuntor 2</button>
+        <button id="botao-disjuntor-3">Colocar disjuntor 3</button>
+        <button id="botao-barramento">Colocar barramento</button>
+        <button id="botao-fio-1">Ligar fio 1</button>
+        <button id="botao-fio-2">Ligar fio 2</button>
+        <button id="botao-fio-3">Ligar fio 3</button>
+        <button id="botao-fio-4">Ligar fio 4</button>
+        <button id="botao-fio-5">Ligar fio 5</button>
+        <button id="botao-fio-6">Ligar fio 6</button>
+      </details>
       <button id="botao-encaixar">Prender disjuntor-1 no trilho</button>
       <button id="botao-mover">Mover o quadro</button>
       <button id="botao-lenta">Simular máquina lenta</button>

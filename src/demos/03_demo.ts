@@ -8,6 +8,8 @@ import { trocarDePai, vetorEmTexto } from '../hierarquia';
 import { Orcamento, TETO_TELA_MS, TETO_VISOR_MS, TETO_DE_SALTO_S } from '../orcamento';
 import { IndicadorDeCusto } from '../indicador';
 import { Montagem } from '../montagem';
+import { Placar } from '../placar';
+import { Interacao, criarRaio } from '../interacao';
 import {
   sondarNavegador,
   exibirSondaNaTela,
@@ -34,6 +36,10 @@ const indicador = new IndicadorDeCusto();
 indicador.malha.position.set(0.75, 0.05, 0.06);
 xr.parede.add(indicador.malha);
 
+const placar = new Placar();
+placar.malha.position.set(-0.75, 0.05, 0.06);
+xr.parede.add(placar.malha);
+
 const orbit = new OrbitControls(xr.camera, renderer.domElement);
 orbit.target.set(0, 1.15, -0.8);
 orbit.update();
@@ -47,7 +53,12 @@ const textoMensagem = document.getElementById('mensagem') as HTMLParagraphElemen
 
 function atualizarMensagem() {
   textoMensagem.innerText = montagem.mensagem;
+  placar.desenhar(montagem);
 }
+
+atualizarMensagem();
+
+const interacao = new Interacao(xr, montagem, atualizarMensagem);
 
 for (let i = 0; i < 3; i++) {
   const botao = document.getElementById('botao-disjuntor-' + (i + 1)) as HTMLButtonElement;
@@ -71,10 +82,34 @@ for (let i = 0; i < 6; i++) {
   });
 }
 
+const botaoRecomecar = document.getElementById('botao-recomecar') as HTMLButtonElement;
+botaoRecomecar.addEventListener('click', () => {
+  interacao.desmarcar();
+  montagem.reiniciar();
+  atualizarMensagem();
+});
+
+let toqueX = 0;
+let toqueY = 0;
+renderer.domElement.addEventListener('pointerdown', (evento) => {
+  toqueX = evento.clientX;
+  toqueY = evento.clientY;
+});
+renderer.domElement.addEventListener('pointerup', (evento) => {
+  const andou = Math.abs(evento.clientX - toqueX) + Math.abs(evento.clientY - toqueY);
+  if (andou < 6) {
+    interacao.clicarNaTela(evento.clientX, evento.clientY, renderer.domElement);
+  }
+});
+
 const fabricaDeControles = new XRControllerModelFactory();
 
 for (let i = 0; i < 2; i++) {
   const controle = renderer.xr.getController(i);
+  controle.add(criarRaio());
+  controle.addEventListener('select', () => {
+    interacao.clicarComControle(controle);
+  });
   xr.scene.add(controle);
 
   const punho = renderer.xr.getControllerGrip(i);
@@ -121,7 +156,13 @@ botaoAR.addEventListener('click', () => {
   ultimosPedidos = PEDIDOS_AR;
 });
 
+const posicaoAntes = new THREE.Vector3();
+const giroAntes = new THREE.Quaternion();
+
 renderer.xr.addEventListener('sessionstart', () => {
+  posicaoAntes.copy(xr.camera.position);
+  giroAntes.copy(xr.camera.quaternion);
+
   if (ultimosPedidos === PEDIDOS_AR) {
     precisaColocarNaFrente = true;
   }
@@ -142,6 +183,14 @@ renderer.xr.addEventListener('sessionstart', () => {
 renderer.xr.addEventListener('sessionend', () => {
   xr.mundo.scale.setScalar(1);
   xr.mundo.position.set(0, 0, 0);
+
+  xr.camera.position.copy(posicaoAntes);
+  xr.camera.quaternion.copy(giroAntes);
+  xr.camera.aspect = window.innerWidth / window.innerHeight;
+  xr.camera.updateProjectionMatrix();
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  orbit.update();
 });
 
 const botaoEncaixar = document.getElementById('botao-encaixar') as HTMLButtonElement;
